@@ -127,7 +127,7 @@ export const RemotionRoot: React.FC = () => (
       height={HEIGHT}
     />
     {/* 封面按用户规定用竖版 3:4（见第 7 节），与成片画幅分开注册 */}
-    <Still id="Cover34" component={Cover34} width={810} height={1080} />
+    <Still id="Cover34" component={Cover34} width={1080} height={1440} />
   </>
 );
 ```
@@ -335,12 +335,12 @@ export const Subtitle: React.FC = () => {
 
 ## 7. 封面 Still（竖版 3:4，用户规定）
 
-**成片是 16:9（1920×1080），但封面按用户规定做竖版 3:4**——两者画幅不同，别混。封面用独立 Still 注册为 3:4 尺寸，推荐 **810×1080**（高度与视频一致）：
+**成片是 16:9（1920×1080），但封面按用户规定做竖版 3:4**——两者画幅不同，别混。封面用独立 Still 注册为 3:4 尺寸，推荐 **1080×1440**（宽度与视频一致）：
 
 ```tsx
-// Cover34.tsx —— 3:4 竖版封面组件，按 810×1080 重新排版（标题在上、主体在下）
+// Cover34.tsx —— 3:4 竖版封面组件，按 1080×1440 重新排版（标题在上、主体在下）
 export const Cover34: React.FC = () => (
-  <AbsoluteFill style={{ width: 810, height: 1080, backgroundColor: COLORS.bg0, fontFamily: FONT_CN, overflow: "hidden" }}>
+  <AbsoluteFill style={{ width: 1080, height: 1440, backgroundColor: COLORS.bg0, fontFamily: FONT_CN, overflow: "hidden" }}>
     <Atmosphere tint="cold" />
     {/* 顶部：栏目条；上部：大标题 + 副标题 + 结论徽章 */}
     {/* 下部：整机/主体图形 */}
@@ -348,12 +348,12 @@ export const Cover34: React.FC = () => (
 );
 
 // Root.tsx
-<Still id="Cover34" component={Cover34} width={810} height={1080} />
+<Still id="Cover34" component={Cover34} width={1080} height={1440} />
 ```
 
 关键：**不要直接把 16:9 的 Cover 组件塞进 3:4 画布**——绝对定位会出界。要按 3:4 竖版重新排版（缩小标题字号、上移标题区、主体移到下方）。
 
-`remotion still src/index.ts Cover34 out/cover-3x4-810x1080.png` 导出 PNG，再压 900×1200 小尺寸版本，并做中文名副本。别从成片里截一帧当封面（有字幕/Meta/进度条）。若同时保留 16:9 封面，用不同 Still id 区分（如 `Cover` 与 `Cover34`）。
+`remotion still src/index.ts Cover34 out/cover-3x4-1080x1440.png` 导出 PNG，再压 810×1080 小尺寸版本，并做中文名副本。别从成片里截一帧当封面（有字幕/Meta/进度条）。若同时保留 16:9 封面，用不同 Still id 区分（如 `Cover` 与 `Cover34`）。
 
 ## 8. 渲染配置
 
