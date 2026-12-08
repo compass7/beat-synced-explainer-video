@@ -1,0 +1,32 @@
+# Node / Remotion
+node_modules/
+.pnpm-store/
+out/
+build/
+dist/
+
+# Media (do not commit BGM, SFX, rendered videos)
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.mp4
+*.mov
+*.mkv
+*.webm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local logs / temp
+*.log
+.cache/
