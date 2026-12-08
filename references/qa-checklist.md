@@ -158,8 +158,8 @@ done
 ```bash
 # 中文人名副本（APFS 用 clone，不占双份空间）
 cp -c out/final.mp4 "out/<中文名>.mp4"
-# 封面按用户规定为 4:3（1440×1080），不是 16:9
-cp -c out/cover-4x3-1440x1080.png "out/<中文名>_封面_4x3.png"
+# 封面按用户规定为竖版 3:4（810×1080），不是 16:9
+cp -c out/cover-3x4-810x1080.png "out/<中文名>_封面_3x4.png"
 
 # 一致性
 md5 out/final.mp4 "out/<中文名>.mp4"
@@ -168,7 +168,7 @@ md5 out/final.mp4 "out/<中文名>.mp4"
 交付清单：
 
 - [ ] 成片（16:9）+ 中文名副本（MD5 一致）
-- [ ] **4:3 封面** PNG/JPG（1440×1080）+ 1200×900 小尺寸版 + 中文名副本；用独立 Still 重新排版，不是 16:9 布局硬塞
+- [ ] **3:4 竖版封面** PNG/JPG（810×1080）+ 900×1200 小尺寸版 + 中文名副本；用独立 Still 重新排版，不是 16:9 布局硬塞
 - [ ] `README.md`：交付文件、节拍、结构、命令
 - [ ] `analysis/storyboard.md` 状态改为“已完成”
 - [ ] `analysis/beat-map.md`、`beats.json`
