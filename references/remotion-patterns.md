@@ -38,9 +38,19 @@ export const beatAt = (start: number, i: number) => {
   return BEATS[Math.min(BEATS.length - 1, idx + i)];
 };
 
-/** 场次内的拍点（相对帧），元素出现必须落在这些帧上 */
-export const beatsWithin = (start: number, end: number) =>
-  BEATS.filter((b) => b >= start && b < end).map((b) => b - start);
+/**
+ * 场次内的拍点（相对帧），元素出现必须落在这些帧上。
+ * 短场次（如 64 帧只有 4 拍）拍点不足时按拍周期补齐到至少 8 个，
+ * 保证组件里的 at(0..7) 始终有效且严格递增——否则 interpolate 收到 [0,0] 会直接渲染失败。
+ */
+export const beatsWithin = (start: number, end: number) => {
+  const found = BEATS.filter((b) => b >= start && b < end).map((b) => b - start);
+  if (found.length === 0) return [0];
+  const period = found.length > 1 ? found[1] - found[0] : 16;
+  const out = [...found];
+  while (out.length < 8) out.push(out[out.length - 1] + period);
+  return out;
+};
 
 export type SoundCue = { frame: number; src: string; volume: number };
 
@@ -115,7 +125,8 @@ export const RemotionRoot: React.FC = () => (
       width={WIDTH}
       height={HEIGHT}
     />
-    <Still id="Cover" component={Cover} width={WIDTH} height={HEIGHT} />
+    {/* 封面按用户规定用 4:3（见第 7 节），与成片画幅分开注册 */}
+    <Still id="Cover43" component={Cover43} width={1440} height={1080} />
   </>
 );
 ```
@@ -321,19 +332,27 @@ export const Subtitle: React.FC = () => {
 
 检查：`SEGMENTS` 从 24 到 `DURATION` 连续，无 gap；最后一组 `end` 必须等于 `DURATION`。
 
-## 7. 封面 Still
+## 7. 封面 Still（4:3，用户规定）
+
+**成片是 16:9（1920×1080），但封面按用户规定做 4:3**——两者画幅不同，别混。封面用独立 Still 注册为 4:3 尺寸，推荐 **1440×1080**（高度与视频一致）：
 
 ```tsx
-export const Cover: React.FC = () => (
-  <AbsoluteFill style={{ backgroundColor: COLORS.bg0, fontFamily: FONT_CN, overflow: "hidden" }}>
-    <Atmosphere tint="split" />
-    {/* 左侧 1920×1080 安全区：标题 + 副标题 + 数字徽章 */}
-    {/* 右侧主角图形 */}
+// Cover43.tsx —— 4:3 封面组件，按 1440×1080 重新排版（标题在左、主体在右）
+export const Cover43: React.FC = () => (
+  <AbsoluteFill style={{ width: 1440, height: 1080, backgroundColor: COLORS.bg0, fontFamily: FONT_CN, overflow: "hidden" }}>
+    <Atmosphere tint="cold" />
+    {/* 左上：栏目条；左侧：大标题 + 副标题 + 结论徽章 */}
+    {/* 右侧：整机/主体图形 */}
   </AbsoluteFill>
 );
+
+// Root.tsx
+<Still id="Cover43" component={Cover43} width={1440} height={1080} />
 ```
 
-封面单独用 `<Still id="Cover" ...>` 注册，`remotion still` 导出 PNG，再压 JPG 和 1280×720 版本。别从成片里截一帧当封面（有字幕/Meta/进度条）。
+关键：**不要直接把 16:9 的 Cover 组件塞进 4:3 画布**——绝对定位会出界。要按 4:3 重新排版（缩小标题字号、左移标题区、主体移到右侧）。
+
+`remotion still src/index.ts Cover43 out/cover-4x3-1440x1080.png` 导出 PNG，再压 1200×900 小尺寸版本，并做中文名副本。别从成片里截一帧当封面（有字幕/Meta/进度条）。若同时保留 16:9 封面，用不同 Still id 区分（如 `Cover` 与 `Cover43`）。
 
 ## 8. 渲染配置
 

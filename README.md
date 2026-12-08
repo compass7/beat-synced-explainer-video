@@ -44,6 +44,18 @@ A reusable [DeepSeek Harness](https://github.com/deepseek-ai) skill for producin
 
 ## 安装
 
+### 作为 WorkBuddy 用户级 skill（本机已采用）
+
+```bash
+cp -R beat-synced-explainer-video ~/.workbuddy/skills/
+```
+
+WorkBuddy 监听 `~/.workbuddy/skills`，下一次会话即可在技能目录看到该 skill。Python 依赖：
+
+```bash
+~/.workbuddy/binaries/python/envs/default/bin/pip install -r requirements.txt
+```
+
 ### 作为 DSH 用户级 skill
 
 ```bash
